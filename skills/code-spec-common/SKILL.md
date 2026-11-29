@@ -19,6 +19,7 @@ description: >-
 - `code-github-ci`：GitHub Actions / Part B（PM2 或 Docker；成功后 `ship-docs` 回写 STATUS/CHANGELOG；失败删 tag）
 - `code-docker-pack`：Docker 镜像与 Compose 产物约束
 - `code-docker-deploy`：Docker Compose 目标机部署 / 回滚 / 保留版本（通用）
+- `code-business-log`：业务 / 审计日志（独立文件、原则级、默认保留 ≤ 30 天；不绑语言框架）
 
 在含 `docs/` 的产品仓库中使用。下文路径是文档角色，不代表某种开发语言、框架或命令。
 

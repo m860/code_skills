@@ -7,10 +7,11 @@ description: >-
   business domain (not query/ingress-style technical facades), typing,
   controllers/providers boundaries, `/api` prefix + URI versioning,
   DTO/validation, errors, config, logging, testing, naming/DI, PNPM,
-  security basics, and DB migrations (in-repo `{title}-{timestamp}` scripts with
-  up/down, applied at app startup). Use when writing or reviewing NestJS
-  backend code, or when the user asks for NestJS standards, Nest 规范, domain
-  modules, migrations, or Node/TS Nest coding conventions.
+  security basics, DB migrations (in-repo `{title}-{timestamp}` scripts with
+  up/down, applied at app startup), and when SQLite is chosen prefer
+  better-sqlite3. Use when writing or reviewing NestJS backend code, or when
+  the user asks for NestJS standards, Nest 规范, domain modules, migrations,
+  SQLite, or Node/TS Nest coding conventions.
 ---
 
 # NestJS 后端编码规范
@@ -27,6 +28,7 @@ description: >-
 - 语言：TypeScript（严格模式）
 - 运行时：Node.js **20+**（不兼容、不迁就更旧 Node）
 - 包管理器：**PNPM 唯一**。安装、脚本、依赖增删一律用 `pnpm`；锁文件为 `pnpm-lock.yaml`。禁止使用 npm 或 yarn；禁止生成或提交 `package-lock.json`、`yarn.lock`。构建链其他部分跟随仓库；没有约定先问，但不得改用其他包管理器
+- 数据库：**若选型为 SQLite**，Node 驱动优先 **`better-sqlite3`**（见 §2.1）；不默认另起 `sqlite3` / `sql.js` 等竞争驱动
 
 ## 1. 项目与模块布局（业务域 Feature Module）
 
@@ -121,6 +123,14 @@ src/
 - 改实体 / 表结构时同步新增迁移脚本；禁止只改 `*.entity.ts` 却不提交迁移。
 - 迁移实现方式（自研 runner / TypeORM / 其他）跟随仓库；没有约定先问。不规定具体 SQL 方言。
 
+### 2.1 SQLite 驱动
+
+当仓库或本需求**已选定 SQLite** 作为数据库时：
+
+- **优先使用 `better-sqlite3`** 作为 Node 侧 SQLite 驱动（含经 TypeORM / 其他 ORM 配置的驱动名时，选 better-sqlite3 路径）。
+- **不要**默认改用 `sqlite3`、`sql.js` 等竞争驱动；仓库已钉死其他驱动且用户未要求更换时跟随仓库，新建选型仍优先 better-sqlite3。
+- 本条不代替「选 SQLite 还是 Postgres 等」的库/引擎选型；引擎仍按 `code-architecture` / `code-spec-design` 交用户确认。仅在**引擎已定为 SQLite** 后钉死驱动偏好。
+
 ## 3. TypeScript 严格性
 
 - 开启并保持严格相关选项（`strict`、`noImplicitAny`、`strictNullChecks` 等）。不为图省事关闭。
@@ -198,12 +208,15 @@ src/
 
 ## 9. 日志
 
-- **建议使用 `nest-winston`**（Winston + Nest 集成）实现正式日志；仓库已有统一封装时跟随仓库，不要并行再造一套。禁止长期保留 `console.log` 作为正式日志。
+本节约束 **Nest 运维 / 排障日志**。业务 / 审计类日志的通用原则（独立文件、默认保留 ≤ 30 天等）见 `../code-business-log/SKILL.md`，本技能不重复；实现时二者**分文件**，不要混写。
+
+- **建议使用 `nest-winston`**（Winston + Nest 集成）实现正式运维日志；仓库已有统一封装时跟随仓库，不要并行再造一套。禁止长期保留 `console.log` 作为正式日志。
 - 日志带上下文：模块名、关键业务 id（非敏感）、请求关联 id（若有）。
 - 级别：`error` 失败与异常，`warn` 可恢复异常，`log`/`info` 关键路径，`debug`/`verbose` 细节。
 - **禁止**记录密码、令牌、cookie、Authorization、完整支付信息、身份证等密钥与 PII；需要排障时记脱敏后的标识。
-- 生产环境不打冗长 debug；不依赖日志代替指标与审计。
-- **必须做日志清理**：落盘或集中存储的日志须配置保留与清理；**最大保存时间为 7 天**，超期删除。用 `nest-winston` 时优先配 Winston 轮转/保留（如按天或按大小，且总保留不超过 7 天）；其他清理方式跟随仓库；没有约定先问。禁止无期限堆积。
+- 生产环境不打冗长 debug；不依赖运维日志代替指标与业务审计（业务侧遵循 `code-business-log`）。
+- **运维日志必须清理**：落盘或集中存储的运维日志须配置保留与清理；**最大保存时间为 7 天**，超期删除。用 `nest-winston` 时优先配 Winston 轮转/保留（如按天或按大小，且总保留不超过 7 天）；其他清理方式跟随仓库；没有约定先问。禁止无期限堆积。
+- 业务日志文件的保留默认按 `code-business-log`（≤ 30 天），**不要**用本节的 7 天去覆盖业务日志文件。
 
 ## 10. 测试约定（高层）
 
@@ -240,6 +253,7 @@ src/
 - 新功能落在**对应业务域** feature module；边界清晰：controller 薄、service 厚、DTO 校验入参；对外路由带 `api` 前缀与版本。
 - 新外部依赖客户端：单域放使用方域 `adapters/`；多域共用抽到 `common/adapters/`（或仓库约定），不新建顶层技术域。
 - 表结构变更同步提交 `{title}-{timestamp}` 迁移（含 `up`/`down`），并由应用启动执行。
+- 已选 SQLite 时用 **better-sqlite3**，不平行引入其他 SQLite 驱动。
 - 补齐类型、校验、错误映射；**核心流程/逻辑补单元测试**；配置走 Config 模块。
 - 因外部系统跳过单测时写明原因与依赖；不确定的域边界、响应包装、鉴权方案：**先问**，不臆造全局约定。
 - 只改与任务相关的文件；保持变更可审阅。
@@ -251,6 +265,7 @@ src/
 - 不在业务 service 里直接操作 `request`/`response`，或绕过 Nest 管道/过滤器手写一套平行框架。
 - 不把 ORM 实体当 API 契约；不返回敏感字段。
 - 不只改实体、不提交迁移，或不提供 `down`；不开启任何表结构自动同步（含开发环境）。
+- 已选 SQLite 时不以 `sqlite3` / `sql.js` 等替代 better-sqlite3（除非仓库已钉死且用户要求保持）。
 - 不关 TypeScript 严格项、不滥用 `any`、不吞异常后返回假成功。
 - 不硬编码密钥；不 `console.log` 密钥或完整请求头；不留下无清理、可无限堆积的日志。
 - 不引入与仓库冲突的风格（随意换 ORM、换校验库、换模块格式），除非用户明确要求。
@@ -267,6 +282,7 @@ src/
 3. 对外 HTTP 是否均在 `/api/v{n}/…`（有 `api` 前缀且带版本）
 4. 入参是否有 DTO + 校验；出参是否无敏感字段
 5. 错误是否走统一异常/过滤器；状态码是否合理
-6. 配置是否经 Config；日志是否无密钥；落盘日志是否有 ≤7 天清理（对照 §9）
+6. 配置是否经 Config；运维日志是否无密钥且 ≤7 天清理（§9）；业务日志是否独立文件且遵循 `code-business-log`
 7. 涉及表结构时是否有项目内 `{title}-{timestamp}` 迁移（`up`/`down`），且由启动时执行（对照 §2）
-8. 核心流程/逻辑是否有单元测试；若跳过，是否因外部系统并已标明
+8. 若使用 SQLite，驱动是否为 better-sqlite3（对照 §2.1）
+9. 核心流程/逻辑是否有单元测试；若跳过，是否因外部系统并已标明
