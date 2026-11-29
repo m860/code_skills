@@ -3,9 +3,9 @@ name: code-docker-pack
 description: >-
   Constraints for Docker images and Compose-oriented release artifacts: SemVer
   image tags, no secrets in image or compose committed files, runtime env via
-  host/env_file, and reproducible Dockerfile/compose. Use when the user asks for
-  code-docker-pack, Dockerfile, docker compose, image build, 镜像打包, or Docker
-  packaging for deploy.
+  host/env_file, lockhash-tagged deps images for pull reuse, and reproducible
+  Dockerfile/compose. Use when the user asks for code-docker-pack, Dockerfile,
+  docker compose, image build, deps image, 镜像打包, or Docker packaging for deploy.
 ---
 
 # Docker / Compose 打包
@@ -56,15 +56,45 @@ description: >-
 
 ## 层与 pull 友好（构建侧）
 
-目标机用标准 `compose pull` 按层复用；构建侧宜让「少变的大层」与「常变的应用层」分开，避免日常只改业务也重拉整棵应用树。
+目标机用标准 `compose pull` 按层复用；构建侧须让「少变的大依赖」与「常变的业务产物」分开，避免日常只改业务也重拉整棵依赖树。
+
+### 基线：单镜像内稳→变拆层
 
 | 项 | 要求 |
 | --- | --- |
 | 拆层 | runtime 阶段按「稳 → 变」分层 `COPY`（或等价）：大且稳的依赖目录与常变产物（如构建输出、带 SemVer 的清单）分开；含版本号的文件靠后。 |
 | 可复现 digest | 同内容应尽量得到同层 digest。若安装/打包会写入易变 mtime，在进入最终镜像层之前对将拷贝的树做**统一固定 mtime**（含需覆盖的 symlink 策略跟随工具能力）；内容变则 digest 仍应变。 |
-| 不做 | 不自研「差分包 + 目标机合并」替代标准镜像 tag；不把网络加速/私有 registry 拓扑写死进本技能。 |
 
-具体 Dockerfile 阶段名与路径跟随仓库；没有约定先问。
+### 更稳工程形态：独立依赖镜像（复用率优先时采用）
+
+当依赖树大、业务发版频繁、且希望 **lock 不变则目标机基本不重拉依赖** 时，优先采用下列形态（相对「仅单镜像内拆层」复用更稳）：
+
+1. **单独构建依赖镜像**（名称跟随仓库，概念上为 `{name}-deps` 或等价）。  
+2. **按 lock（及决定安装结果的稳定输入）内容哈希打 tag**，例如：  
+   `{registry}/{name}-deps:<lockhash>`  
+   - `lockhash`（或 fingerprint）由依赖锁文件及仓库约定的其它稳定输入（如引擎约束、仅影响 install 的 Dockerfile.deps 内容等）算出；**不要**把业务 SemVer 打进 deps tag。  
+   - 锁与上述输入不变 → **不重建、不重推** deps（可先 `pull`，命中即复用）。  
+3. **应用镜像 `FROM` 该依赖镜像**，再只拷贝常变业务层（如构建产物目录、静态资源、带真 SemVer 的清单文件等）；**不要**再从 builder 整树拷入依赖目录盖掉 deps。  
+4. **对外仍只部署应用 SemVer 镜像**（Compose / 回滚 / 保留 3 版仍钉 `{image}:{SemVer}`）。deps 镜像不是产品版本，目标机不单独「发版」deps。  
+5. **构建顺序（脚本或 CI 写清）**：算 fingerprint → `pull` deps（未命中则 build+push deps）→ 传入 deps 引用 build+push 应用镜像。无权 push deps 时构建失败并明示，不静默退化成每次重装依赖却假装复用。
+
+示意（路径与包管理器名跟随仓库；不绑某一语言）：
+
+```text
+{registry}/{app}-deps:<lockhash>     ← 运行时 + 已安装依赖（无业务 SemVer）
+        ↑ FROM
+{registry}/{app}:{SemVer}            ← 只叠 dist / public / SemVer 清单等
+```
+
+lock 不变 → deps 镜像不动 → 目标机 `compose pull` 应用 tag 时主要只拉业务小层。
+
+### 不做
+
+- 不自研「差分包 + 目标机合并」替代标准镜像 tag 与层复用。  
+- 不把网络加速 / 私有 registry 拓扑写死进本技能。  
+- 不把 deps 镜像当作对外发布的产品版本号。
+
+具体 Dockerfile 阶段名、指纹算法与路径跟随仓库；没有约定先问。
 
 ## 口令边界
 
@@ -72,4 +102,4 @@ description: >-
 
 ## 完成时输出
 
-只改 Docker 打包相关文件时：列出改动路径，并核对：镜像 tag 含 SemVer、无密钥进镜像/已提交 compose、有 Compose 默认编排、版本未写入源码 version 字段；若改 runtime 层，是否利于目标机按层复用（稳/变拆分，必要时固定 mtime）。
+只改 Docker 打包相关文件时：列出改动路径，并核对：镜像 tag 含 SemVer、无密钥进镜像/已提交 compose、有 Compose 默认编排、版本未写入源码 version 字段；pull 友好是否到位（单镜像稳/变拆层，或复用率优先时的 **deps:<lockhash> + 应用 FROM deps**）；必要时固定 mtime。

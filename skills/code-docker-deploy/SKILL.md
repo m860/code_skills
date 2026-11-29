@@ -64,9 +64,9 @@ description: >-
 
 ## 4. 与打包的关系
 
-- 构建须满足 `code-docker-pack`（SemVer tag、无密钥进镜像、默认可 Compose 启动）。  
-- 部署侧**信任**已 push 的 `{image}:{SemVer}`；不在目标机重新解释 Dockerfile 作为主路径。  
-- 为加快目标机 `pull`：打包侧宜拆分稳定层与常变层、必要时固定可复现 mtime（见 `code-docker-pack`）；部署侧仍只做标准 `compose pull`，**不**自研差分包合并协议。
+- 构建须满足 `code-docker-pack`（SemVer tag、无密钥进镜像、默认可 Compose 启动；复用率优先时可用 **deps:<lockhash>** 应用镜像 `FROM` deps）。  
+- 部署侧**信任**已 push 的 `{image}:{SemVer}`；不在目标机重新解释 Dockerfile 作为主路径；**不**单独部署 deps 镜像当产品版本（deps 随应用镜像父层被 pull）。  
+- 为加快目标机 `pull`：打包侧拆分稳定依赖与常变业务层（见 `code-docker-pack`）；部署侧仍只做标准 `compose pull`，**不**自研差分包合并协议。
 
 ## 5. 健康检查
 
