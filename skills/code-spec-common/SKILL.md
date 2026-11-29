@@ -20,6 +20,8 @@ description: >-
 - `code-docker-pack`：Docker 镜像与 Compose 产物约束
 - `code-docker-deploy`：Docker Compose 目标机部署 / 回滚 / 保留版本（通用）
 - `code-business-log`：业务 / 审计日志（独立文件、原则级、默认保留 ≤ 30 天；不绑语言框架）
+- `code-sensitive-data`：敏感数据落库（非明文；加密或单向哈希；密钥不进库 / 源码；不绑语言框架）
+- `code-env`：环境变量模板注释（用途、默认值、是否必填；不绑语言框架）
 
 在含 `docs/` 的产品仓库中使用。下文路径是文档角色，不代表某种开发语言、框架或命令。
 

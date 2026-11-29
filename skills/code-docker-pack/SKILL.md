@@ -31,7 +31,7 @@ description: >-
 | 镜像 tag | 至少打上与 SemVer 对应的 tag（如 `{registry}/{name}:{SemVer}`）。可另打 `latest` 仅当仓库已有此习惯；回滚与保留版本以 **SemVer tag** 为准，不依赖 `latest`。 |
 | Dockerfile | 仓库内可重复构建；多阶段构建跟随仓库；**不要**把真实 `.env`、密钥、私钥 `COPY` 进镜像。 |
 | Compose | **默认**提供 `docker-compose.yml`（或仓库等价名，如 `compose.yaml`），供目标机 `pull` 后启动。服务镜像引用带版本的 tag（或由部署时替换的变量），不写死无法对应发版的随意名。 |
-| 环境变量 | 运行时配置用宿主机 `env_file` / Compose `environment` 引用宿主或密钥注入；**禁止**把生产密钥写进已提交的 compose / Dockerfile。最多提交 `.env.example`。 |
+| 环境变量 | 运行时配置用宿主机 `env_file` / Compose `environment` 引用宿主或密钥注入；**禁止**把生产密钥写进已提交的 compose / Dockerfile。最多提交 `.env.example`；示例中每键注释见 `code-env`。 |
 | 可重复 | 构建命令/脚本可直接执行；注明 registry、镜像名、入参（版本）。 |
 
 ### 建议构建步骤（脚本或文档中写清）

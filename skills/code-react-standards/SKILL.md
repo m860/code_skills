@@ -105,6 +105,7 @@ src/
 ## 5. 样式与 UI（MUI）
 
 - UI 以 **MUI** 为准：优先 `Button`、`TextField`、`Dialog`、`Stack`/`Box` 等既有组件与 `sx` / theme，不平行引入另一套组件库。
+- **组件 `size` 默认 `small`**：凡支持 `size` 的 MUI 组件（如 `Button`、`TextField`、`IconButton`、`Chip`、`Fab`、表单控件等），**默认使用 `small`**。优先在主题 `components.*.defaultProps`（或仓库等价 theme 默认）统一设为 `small`，避免每个调用点重复传；仅当设计明确需要 `medium` / `large` 时再覆盖。
 - 主题、间距、断点、调色板走 MUI theme；扩展放仓库既有 theme 文件，不散落魔法值。
 - 仅在 MUI 覆盖不到的局部补样式；不为此改用 Tailwind / CSS Modules 作为新默认（存量允许，新功能仍优先 MUI）。
 - 响应式用 MUI breakpoints / 布局组件；不硬编码仅适用于某一屏幕的假设而不加说明。
@@ -143,7 +144,7 @@ src/
 
 - 默认把用户与接口内容当不可信；用文本节点 / 安全绑定输出，不把未消毒 HTML 塞进文档。
 - **禁止**无必要的 `dangerouslySetInnerHTML`；必须用时：上游消毒、白名单、说明来源，并最小化表面积。
-- 不把密钥、token 写进前端源码或提交物；前端可见配置只放公开值。
+- 不把密钥、token 写进前端源码或提交物；前端可见配置只放公开值。敏感数据落库与服务端加密见 `../code-sensitive-data/SKILL.md`（前端不承担字段级落库加密）。
 - 外链 `target="_blank"` 注意 `rel`（如 `noopener noreferrer`）跟随仓库约定。
 - 不要在日志或错误上报里带密码、完整支付信息等敏感字段。
 
@@ -154,7 +155,7 @@ src/
 - 改前先读邻近组件、hooks 与 MUI / Query 用法，保持一致。
 - 先读 `code-architecture`；重复逻辑按共性抽取，不在本技能里另立一套架构故事。
 - 安装与脚本一律用 **pnpm**；只维护 `pnpm-lock.yaml`。
-- UI 用 **MUI**；日期用 **dayjs**；HTTP 用 **axios**；远端读写用 **TanStack Query**（`useQuery` / `useMutation`）。
+- UI 用 **MUI**（组件 `size` 默认 **small**）；日期用 **dayjs**；HTTP 用 **axios**；远端读写用 **TanStack Query**（`useQuery` / `useMutation`）。
 - 组件职责清晰：展示、本地状态、服务端状态边界分明；Props 与关键状态有明确类型。
 - 补齐无障碍；**核心组件补单元测试，页面逻辑用 Playwright MCP 补 E2E**（需登录则等用户实登；默认 mock 数据；第三方未约定测法时跳过并告知用户）。
 - 不确定路由、客户端全局状态、RSC 边界等未钉死项时：**先问**。
@@ -163,6 +164,7 @@ src/
 
 - 不用 npm / yarn；不生成、不提交 `package-lock.json` 或 `yarn.lock`。
 - 不引入竞争栈：不用 Ant Design/Chakra 等替代 MUI；不用 moment/date-fns 替代 dayjs（新代码）；不用自研 fetch 层或 ky 等替代 axios 作为默认；不用 SWR/RTK Query 等替代 TanStack Query；不用 Cypress / Puppeteer / 裸 Playwright 套件替代 Playwright MCP 做页面 E2E。
+- 不把支持 `size` 的 MUI 组件默认留在 `medium`（或未设默认）；应主题或用法默认 `small`，除非设计明确要求其它尺寸。
 - 不新写 class 组件（除非改存量）；不在条件里调用 Hooks。
 - 不默认堆 `useMemo` / `useCallback` / `memo`；不用全局 store 手写远端列表缓存来绕过 Query。
 - 不对可 mock 隔离的核心组件/页面流程省略测试；E2E 不以 mock/注入冒充登录；跳过第三方时不沉默——必须向用户说明未测项与原因。
@@ -175,6 +177,6 @@ src/
 2. 是否按业务域目录落位（对照 §1）；组件 / 文件命名是否符合仓库与本规范  
 3. Hooks 用法与状态放置是否合理；远端数据是否走 TanStack Query + axios  
 4. Props 与关键类型是否严格；有无 `any` / 危险 HTML  
-5. UI 是否用 MUI、日期是否用 dayjs、包管理是否只用 pnpm  
+5. UI 是否用 MUI 且 `size` 默认 small、日期是否用 dayjs、包管理是否只用 pnpm  
 6. 核心组件是否有单测、页面逻辑是否经 Playwright MCP 做 E2E（需登录则实登、禁止 mock/注入；默认 mock 数据；用户数据已覆盖处用用户数据）；第三方未约定测法而跳过时，是否已告知用户未测流程/功能及原因  
 7. 是否无默认记忆化噪音；列表 `key` 是否稳定  
