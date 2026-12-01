@@ -2,10 +2,10 @@
 name: code-git
 description: >-
   Git commit constraints for agents: never auto-commit, stage only files
-  changed in the current session, Conventional Commits (Commitizen) messages.
-  For remote network failures, read code-network first. Use when committing,
-  pushing, fetching, or when the user asks for git / 提交 / Conventional
-  Commits guidance.
+  changed in the current session, Conventional Commits (Commitizen) messages,
+  prefer rebase over merge when integrating. For remote network failures, read
+  code-network first. Use when committing, pushing, fetching, pulling, rebasing,
+  merging, or when the user asks for git / 提交 / Conventional Commits guidance.
 ---
 
 # Git 约束
@@ -47,7 +47,21 @@ description: >-
 - 正文与脚注按需；破坏性变更用 `BREAKING CHANGE:` 或在 `type` 后加 `!`。
 - 一条提交只表达一件事；不把无关改动揉进同一条信息。
 
-## 4. 远程与网络
+## 4. 合并优先 rebase
+
+把远端或其它分支的变更合入当前分支时，**优先 rebase**，保持历史线性，避免无必要的 merge commit。
+
+| 场景 | 优先做法 |
+| --- | --- |
+| 更新本地跟踪分支（如落后于 `origin/main`） | `git pull --rebase`（或 `fetch` + `rebase`） |
+| 把功能分支接到最新主干 | 在功能分支上 `rebase` 到目标分支 |
+| 用户明确要求 merge / 仓库禁止 rebase | 跟随用户或仓库约定 |
+
+- rebase 过程中出现冲突：停下说明；按用户确认解决后 `rebase --continue`，或按用户要求 `rebase --abort`。不擅自放弃用户改动。
+- 已推送且可能被他人基于的提交上做 rebase 后需要 force push：除非用户明确要求，否则不做；需要时说明影响并只用仓库允许的安全方式（如 `--force-with-lease`）。
+- 不默认 `git pull`（merge 策略）去制造分叉合并点。
+
+## 5. 远程与网络
 
 推送、拉取、fetch 或其他访问远程时：
 
@@ -59,4 +73,5 @@ description: >-
 1. 用户是否明确要求了提交；否则未执行 commit / push  
 2. 暂存文件是否仅含本会话改动  
 3. 提交信息是否符合 Conventional Commits  
-4. 远程网络失败时是否已按 `code-network` 处理  
+4. 合入远端/其它分支时是否优先用了 rebase（除非用户或仓库另有约定）  
+5. 远程网络失败时是否已按 `code-network` 处理  

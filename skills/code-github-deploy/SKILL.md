@@ -96,7 +96,7 @@ version: {SemVer}
 **在读取 STATUS、圈定 `待部署` 之前**，必须先让本地与 GitHub 远端对齐。禁止用未对齐的本地 STATUS 做圈定（避免远端已是 `已部署`、本地仍显示 `待部署` 而重复发版）。
 
 1. `git fetch`（或仓库等价）更新远端引用。网络失败按 `code-network` 处理。
-2. 当前发版分支若**落后**于其跟踪的远端分支：执行 `git pull`（或仓库约定的 rebase 拉取），把远端已合并的 STATUS / CHANGELOG 等拉下来。
+2. 当前发版分支若**落后**于其跟踪的远端分支：按 `code-git` **优先** `git pull --rebase`（或 `fetch` + `rebase`），把远端已合并的 STATUS / CHANGELOG 等拉下来；仅当用户或仓库明确要求 merge 时才用 merge 拉取。
 3. 对齐失败（冲突、拒绝合并、权限等）：**停止**。说明原因；不圈定、不打 tag、不改文档。有冲突时不擅自选一边解决，除非用户明确要求。
 4. 工作区有未提交改动，且会挡住 pull / 可能与 STATUS、CHANGELOG 冲突：先停下说明，请用户处理或确认后再继续；不擅自 stash 丢弃或覆盖。
 5. 对齐完成后，**只以对齐后工作区里的** `docs/features/STATUS.md`（及定版所需的 CHANGELOG 顶版）为准进入下一步。
