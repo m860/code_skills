@@ -2,7 +2,7 @@
 name: code-spec-common
 description: >-
   Shared upper layer for requirement directories
-  docs/features/{timestamp}-{title}/, status in docs/features/STATUS.md, SemVer,
+  docs/features/{YYYYMM}/{timestamp}-{title}/, status in docs/features/STATUS.md, SemVer,
   and docs/CHANGELOG.md. Read this before code-spec-design or code-github-deploy.
   Does not
   design a requirement or ship a release.
@@ -29,7 +29,7 @@ description: >-
 
 - **版本** = SemVer（如 `1.2.0`），与需求目录时间戳无关。
 - **当前产品版本** = `docs/CHANGELOG.md` 最上一条 `## X.Y.Z`。没有任何 `## X.Y.Z` 区段 = 尚未发版。不以源码里的版本号反推。
-- **需求** = `docs/features/{timestamp}-{title}/`。一个目录一个需求。目录名创建后不再改。
+- **需求** = `docs/features/{YYYYMM}/{timestamp}-{title}/`。一个目录一个需求。**文件夹名**（末级 `{timestamp}-{title}`）创建后不再改。
 - **需求状态**只写在 `docs/features/STATUS.md`，不写进目录名。顺序：
 
   `方案设计中`（新建默认）→ `方案设计完成` → `已实现` → `待部署` → `已部署`
@@ -43,13 +43,15 @@ description: >-
 
 ## 需求目录
 
-目录名 = `{timestamp}-{title}`。
+目录路径 = `docs/features/{YYYYMM}/{timestamp}-{title}/`。文件夹名 = `{timestamp}-{title}`，是需求的唯一标识：STATUS「目录」列、发版 annotation 的目录名、旧需求互相引用都用它，不带月份桶。
 
+- `YYYYMM` = 创建时的年月，取 `timestamp` 前 6 位。同月需求放同一月桶。
 - `timestamp` = 创建时的本地时间 `YYYYMMDDHHmmss`（14 位）。
 - `title` = 短标题。中文或英文，词与词只用 `-` 连接。不含空格、状态、`/` 和标点。
-- 例：`docs/features/20260101140530-关键词匹配应用清单/`。
+- 例：`docs/features/202601/20260101140530-关键词匹配应用清单/`。
 - 先对照已有目录和 `STATUS.md`。重名，或短标题拿不准时，先问用户。不另起时间戳，不改已有目录名。
 - 引用旧需求时用它实际的文件夹名。
+- 仓库若仍存平铺的旧需求目录，按同一规则迁入对应 `{YYYYMM}` 月桶：只移动位置，不重命名文件夹、不改目录内容。
 
 ## 状态文件
 
@@ -65,7 +67,7 @@ description: >-
 | 20260101140530-关键词匹配应用清单 | 方案设计中 |
 ```
 
-- `目录` 列等于文件夹名，不带 `docs/features/`。
+- `目录` 列等于文件夹名（`{timestamp}-{title}`），不含月份桶、不带 `docs/features/`。
 - 新需求插在表头下第一行（新的在上）。
 - 一行一个需求。状态只允许术语里的五个。
 - 不删行，不改其他需求的状态，不把状态写进目录名，不另建第二份清单。
@@ -74,7 +76,7 @@ description: >-
 
 | 文件 | 作用 |
 | --- | --- |
-| `docs/features/{timestamp}-{title}/` | 一个需求的方案。状态不在目录名里 |
+| `docs/features/{YYYYMM}/{timestamp}-{title}/` | 一个需求的方案。状态不在目录名里 |
 | `docs/features/STATUS.md` | 状态的唯一登记处 |
 | `docs/CHANGELOG.md` | 仅发版、重新部署且**流水线成功后**写（GitHub 上由 CI `ship-docs` 写，非 Part A） |
 | `docs/DB.md` | 数据模型全量。有结构或字段变化才改 |

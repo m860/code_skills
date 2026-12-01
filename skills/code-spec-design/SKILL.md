@@ -1,7 +1,7 @@
 ---
 name: code-spec-design
 description: >-
-  Designs one requirement at docs/features/{timestamp}-{title}/ with required
+  Designs one requirement at docs/features/{YYYYMM}/{timestamp}-{title}/ with required
   SPEC.md and TECH.md, optional BRD.md, and a prototype only when the user
   asks. Gates new tech or process on feasibility first; if infeasible or only
   guessable, stop and prompt the user—no assumed designs. Prefers mature
@@ -46,12 +46,12 @@ description: >-
 
 先读，再定稿：
 
-- `docs/features/` 里与本次相关的旧需求（SPEC / TECH / BRD）以及 `docs/features/STATUS.md`
+- `docs/features/` 各月桶里与本次相关的旧需求（SPEC / TECH / BRD）以及 `docs/features/STATUS.md`
 - 相关业务源码、配置、接口
 - `docs/DB.md`、`docs/ARCHITECTURE.md`、`docs/PLANNED-FEATURES.md`
 - `docs/CHANGELOG.md` 只用来知道当前产品版本
 
-目录名按 `code-spec-common` 定为 `{timestamp}-{title}`。`timestamp` 用当前本地时间。
+目录按 `code-spec-common` 建到 `docs/features/{YYYYMM}/{timestamp}-{title}/`。`timestamp` 用当前本地时间，`YYYYMM` 取它前 6 位。
 
 ### 2. 可行性门禁
 
@@ -239,7 +239,7 @@ description: >-
 
 设计结束（第 6 步）时只输出：
 
-1. 目录路径（`docs/features/{timestamp}-{title}/`）和 `STATUS.md` 中的状态（此时为 `方案设计完成`）
+1. 目录路径（`docs/features/{YYYYMM}/{timestamp}-{title}/`）和 `STATUS.md` 中的状态（此时为 `方案设计完成`）
 2. 已写、已改的文档列表
 
 若卡在第 2 步可行性门禁：只输出不可行或证据不足的说明与待用户决定的点，不输出「设计完成」总结。
