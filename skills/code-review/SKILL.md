@@ -2,15 +2,16 @@
 name: code-review
 description: >-
   Stack-agnostic code review: inspect diffs or designated code, classify findings
-  as P0–P3, state each issue's key point briefly, and archive the report. When the
-  repo follows docs/features conventions, write under the matching requirement
-  directory. Never modifies application code. Use when the user asks for code
-  review, 代码审查 / 代码评审, PR review, or review of a diff / branch / files.
+  as P0–P3, state each issue with facts only (no fix/improvement advice), and
+  archive the report. When the repo follows docs/features conventions, write under
+  the matching requirement directory. Never modifies application code. Use when
+  the user asks for code review, 代码审查 / 代码评审, PR review, or review of a
+  diff / branch / files.
 ---
 
 # 代码审查（通用）
 
-本技能约束**通用代码审查**的流程与输出：按严重级别标记问题，每条只写关键点，并**归档**审查结果。不规定开发语言、框架、命令或工程目录。仓库已有约定跟随仓库；没有约定先问。
+本技能约束**通用代码审查**的流程与输出：按严重级别标记问题，每条只写**问题与相关事实**，并**归档**审查结果。**不给修复或改进建议。**不规定开发语言、框架、命令或工程目录。仓库已有约定跟随仓库；没有约定先问。
 
 栈专用规范（如 React / NestJS）与架构共性（`code-architecture`）、敏感数据（`code-sensitive-data`）等**先读对应技能再套用**；本文件不重复那些细则，只规定审查怎么做、怎么报、怎么归档。
 
@@ -45,7 +46,7 @@ description: >-
 | 级别 | 含义 | 典型 |
 | --- | --- | --- |
 | **P0** | 必须立刻处理；合并 / 发布前阻断 | 确定缺陷、安全漏洞、数据损坏 / 泄露、核心路径不可用 |
-| **P1** | 应尽快处理；建议合并前解决 | 高概率缺陷、明显越权风险、严重错误处理缺失、契约破坏 |
+| **P1** | 应尽快处理；合并前应解决 | 高概率缺陷、明显越权风险、严重错误处理缺失、契约破坏 |
 | **P2** | 应改进；可不阻断本次合并 | 可维护性债、缺防护但危害有限、测试缺口、模糊边界 |
 | **P3** | 可选优化 | 命名、小幅简化、非强制性风格、锦上添花 |
 
@@ -53,17 +54,17 @@ description: >-
 
 ## 4. 单条写法
 
-每条问题**简明扼要只写关键点**，结构固定：
+每条问题**简明扼要**：只写问题与相关事实，结构固定：
 
 ```markdown
-- **P{n}** `{位置}`：{一句话问题} — {为何要紧 / 可能后果}（可选：{建议方向，一句}）
+- **P{n}** `{位置}`：{一句话问题} — {相关事实 / 可能后果}
 ```
 
 - `{位置}`：文件路径 + 符号名或行号范围（能定位即可）。  
-- **一句话问题**：事实，不写套话。  
-- **为何要紧**：半句到一句；P0/P1 必写后果。  
-- **建议方向**：可选；只给方向，不写补丁、不改仓库。  
-- 禁止：长篇复述代码、无级别的「建议」、把多个无关问题揉成一条。
+- **一句话问题**：观察到的问题本身，不写套话。  
+- **相关事实 / 可能后果**：可核对的依据（行为、条件、契约、数据流等）；P0/P1 须写清后果。  
+- **不写建议**：不写怎么改、不写可选方案、不写「应改为…」「建议…」「可以考虑…」。  
+- 禁止：长篇复述代码、无事实的空泛评论、把多个无关问题揉成一条。
 
 ## 5. 输出结构
 
@@ -77,7 +78,7 @@ description: >-
 > 关联需求：`{timestamp}-{title}`（有则写实际目录名；无则写「无」）
 
 ## 结论
-{一句话：是否建议合并 / 合并前须处理哪些级别}
+{一句话事实：发现的最高级别；有 P0/P1 则写明合并前须处理的级别；无问题则写通过与已看范围}
 
 ## 问题
 ### P0
@@ -125,9 +126,10 @@ description: >-
 ## 7. 不应做
 
 - **禁止改业务 / 应用代码**（含修复、重构、格式化、顺手改动）。  
+- **不给建议**（修复步骤、改法、重构方向、可选方案均不写）。  
 - 不提交、不推送。  
 - 不把审查当成顺便大重构或统一风格运动。  
-- 不夸大级别；不做无位置、无关键点的空泛评论。  
+- 不夸大级别；不做无位置、无事实的空泛评论。  
 - 不在未确认需求目录时擅自新建 `docs/features/...` 或改写旧方案文档。  
 - 不在本技能绑定某一语言的 lint 规则表或框架审查清单（由栈技能承载）。
 
@@ -135,7 +137,7 @@ description: >-
 
 1. 范围是否与用户指定一致  
 2. 每条是否有且仅有一个 P0–P3 级别，且与 §3 定义匹配  
-3. 每条是否定位清楚、关键点一句话可读  
-4. 结论是否写清合并建议与必须处理的级别  
+3. 每条是否定位清楚，且只含问题与相关事实、无改法建议  
+4. 结论是否只陈述级别与合并门槛事实，未夹带建议  
 5. 是否已按 §6 归档到正确路径（遵循 doc 约定则在对应需求目录的 `REVIEW-*.md`）  
 6. 是否误改业务代码或旧方案文档  
