@@ -111,9 +111,9 @@ description: >-
 仓库已按 `code-spec-common` 使用 `docs/features/`（通常还有 `docs/features/STATUS.md`）时：
 
 1. 归档到**对应需求目录**：`docs/features/{YYYYMM}/{timestamp}-{title}/`（路径以 `code-spec-common` 为准；STATUS「目录」列仍用文件夹名 `{timestamp}-{title}`）。  
-2. 文件名：`REVIEW-{YYYYMMDDHHmmss}.md`（审查完成时的本地时间，14 位）。每次审查一份，不覆盖历史。  
+2. 文件名固定为 `REVIEW.md`（无时间戳后缀）。已存在则**覆盖**为本次审查结果；审查时间写在正文元数据里。  
 3. **对应需求**判定顺序：用户点名的目录 → 能从范围 / 分支 / PR / 打开的方案文档唯一对应到的目录 → 对照 `STATUS.md` 仍不唯一则**先问**，不猜、不新建需求目录。  
-4. 仅**新增**该 `REVIEW-*.md`；不改同目录已有 `SPEC.md` / `TECH.md` / `BRD.md` 等，不重命名需求目录，不改 `STATUS.md`。
+4. 只写该目录下的 `REVIEW.md`；不改同目录已有 `SPEC.md` / `TECH.md` / `BRD.md` 等，不重命名需求目录，不改 `STATUS.md`。
 
 ### 6.2 未遵循时
 
@@ -139,5 +139,5 @@ description: >-
 2. 每条是否有且仅有一个 P0–P3 级别，且与 §3 定义匹配  
 3. 每条是否定位清楚，且只含问题与相关事实、无改法建议  
 4. 结论是否只陈述级别与合并门槛事实，未夹带建议  
-5. 是否已按 §6 归档到正确路径（遵循 doc 约定则在对应需求目录的 `REVIEW-*.md`）  
+5. 是否已按 §6 归档到正确路径（遵循 doc 约定则在对应需求目录的 `REVIEW.md`）  
 6. 是否误改业务代码或旧方案文档  
