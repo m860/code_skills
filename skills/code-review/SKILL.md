@@ -2,22 +2,19 @@
 name: code-review
 description: >-
   Stack-agnostic code review: inspect diffs or designated code, classify findings
-  as P0–P3, state each issue with facts only (no fix/improvement advice), and
-  archive the report. When the repo follows docs/features conventions, write under
-  the matching requirement directory. Never modifies application code. Use when
-  the user asks for code review, 代码审查 / 代码评审, PR review, or review of a
-  diff / branch / files.
+  as P0–P3, and state each issue with facts only (no fix/improvement advice).
+  Constrains review output content and format only; does not write files or modify
+  application code. Use when the user asks for code review, 代码审查 / 代码评审,
+  PR review, or review of a diff / branch / files.
 ---
 
 # 代码审查（通用）
 
-本技能约束**通用代码审查**的流程与输出：按严重级别标记问题，每条只写**问题与相关事实**，并**归档**审查结果。**不给修复或改进建议。**不规定开发语言、框架、命令或工程目录。仓库已有约定跟随仓库；没有约定先问。
+本技能约束**通用代码审查**的输出：按严重级别标记问题，每条只写**问题与相关事实**。**不给修复或改进建议。不落盘、不改仓库。**不规定开发语言、框架、命令或工程目录。仓库已有约定跟随仓库；没有约定先问。
 
-栈专用规范（如 React / NestJS）与架构共性（`code-architecture`）、敏感数据（`code-sensitive-data`）等**先读对应技能再套用**；本文件不重复那些细则，只规定审查怎么做、怎么报、怎么归档。
+栈专用规范（如 React / NestJS）与架构共性（`code-architecture`）、敏感数据（`code-sensitive-data`）等**先读对应技能再套用**；本文件不重复那些细则，只规定审查怎么做、怎么在对话里报。
 
-若仓库遵循 `code-spec-common` 的需求文档约定，归档路径以它为准；术语与 `docs/features/` 规则先读 `../code-spec-common/SKILL.md`，下文不重复。
-
-**禁止改业务 / 应用代码**：不修复、不重构、不顺手改动。允许且必须写入审查归档文档（见 §6）。
+**禁止改业务 / 应用代码，禁止写入审查文件或其它仓库文件**：只在对话中输出审查结论。
 
 ## 1. 审查范围
 
@@ -68,14 +65,12 @@ description: >-
 
 ## 5. 输出结构
 
-对话与归档文件正文使用同一结构：
+仅在对话中按下列结构输出：
 
 ```markdown
 # 代码审查
 
-> 审查时间：`YYYYMMDDHHmmss`（本地）
 > 范围：{diff / 分支 / PR / 文件简述}
-> 关联需求：`{timestamp}-{title}`（有则写实际目录名；无则写「无」）
 
 ## 结论
 {一句话事实：发现的最高级别；有 P0/P1 则写明合并前须处理的级别；无问题则写通过与已看范围}
@@ -102,35 +97,14 @@ description: >-
 - 先 P0→P1→P2→P3；同级按风险或阅读顺序。  
 - 不把赞美、流程说教写成「问题」条目。
 
-## 6. 归档
+## 6. 不应做
 
-审查完成后**必须落盘归档**（不仅停留在对话里）。
-
-### 6.1 遵循需求文档约定时
-
-仓库已按 `code-spec-common` 使用 `docs/features/`（通常还有 `docs/features/STATUS.md`）时：
-
-1. 归档到**对应需求目录**：`docs/features/{YYYYMM}/{timestamp}-{title}/`（路径以 `code-spec-common` 为准；STATUS「目录」列仍用文件夹名 `{timestamp}-{title}`）。  
-2. 文件名固定为 `REVIEW.md`（无时间戳后缀）。已存在则**覆盖**为本次审查结果；审查时间写在正文元数据里。  
-3. **对应需求**判定顺序：用户点名的目录 → 能从范围 / 分支 / PR / 打开的方案文档唯一对应到的目录 → 对照 `STATUS.md` 仍不唯一则**先问**，不猜、不新建需求目录。  
-4. 只写该目录下的 `REVIEW.md`；不改同目录已有 `SPEC.md` / `TECH.md` / `BRD.md` 等，不重命名需求目录，不改 `STATUS.md`。
-
-### 6.2 未遵循时
-
-无 `docs/features/` 约定或不适用需求目录时：先问归档路径；用户指定后再写。未指定前对话仍须给出完整 §5 正文，但**不算完成归档**。
-
-### 6.3 与「禁止改代码」
-
-写入 §6 规定的审查归档文件是本技能的交付物，不视为改业务代码。除此以外不改仓库其它文件。
-
-## 7. 不应做
-
+- **禁止落盘**：不写 `REVIEW.md` 或任何审查归档 / 其它仓库文件。  
 - **禁止改业务 / 应用代码**（含修复、重构、格式化、顺手改动）。  
 - **不给建议**（修复步骤、改法、重构方向、可选方案均不写）。  
 - 不提交、不推送。  
 - 不把审查当成顺便大重构或统一风格运动。  
 - 不夸大级别；不做无位置、无事实的空泛评论。  
-- 不在未确认需求目录时擅自新建 `docs/features/...` 或改写旧方案文档。  
 - 不在本技能绑定某一语言的 lint 规则表或框架审查清单（由栈技能承载）。
 
 ## 完成时自检
@@ -139,5 +113,4 @@ description: >-
 2. 每条是否有且仅有一个 P0–P3 级别，且与 §3 定义匹配  
 3. 每条是否定位清楚，且只含问题与相关事实、无改法建议  
 4. 结论是否只陈述级别与合并门槛事实，未夹带建议  
-5. 是否已按 §6 归档到正确路径（遵循 doc 约定则在对应需求目录的 `REVIEW.md`）  
-6. 是否误改业务代码或旧方案文档  
+5. 是否仅对话输出、未写入任何仓库文件、未改业务代码  

@@ -22,7 +22,7 @@ description: >-
 - `code-business-log`：业务 / 审计日志（独立文件、原则级、默认保留 ≤ 30 天；不绑语言框架）
 - `code-sensitive-data`：敏感数据落库（非明文；加密或单向哈希；密钥不进库 / 源码；不绑语言框架）
 - `code-env`：环境变量模板注释（用途、默认值、是否必填；不绑语言框架）
-- `code-review`：代码审查；结果归档到对应需求目录的 `REVIEW.md`（不改业务代码）
+- `code-review`：代码审查；只约束对话中的输出内容与格式（不落盘、不改业务代码）
 
 在含 `docs/` 的产品仓库中使用。下文路径是文档角色，不代表某种开发语言、框架或命令。
 
@@ -78,7 +78,6 @@ description: >-
 | 文件 | 作用 |
 | --- | --- |
 | `docs/features/{YYYYMM}/{timestamp}-{title}/` | 一个需求的方案。状态不在目录名里 |
-| `docs/features/{YYYYMM}/{timestamp}-{title}/REVIEW.md` | 该需求相关代码审查归档（由 `code-review` 写入；固定名，再次审查则覆盖） |
 | `docs/features/STATUS.md` | 状态的唯一登记处 |
 | `docs/CHANGELOG.md` | 仅发版、重新部署且**流水线成功后**写（GitHub 上由 CI `ship-docs` 写，非 Part A） |
 | `docs/DB.md` | 数据模型全量。有结构或字段变化才改 |
@@ -133,7 +132,7 @@ LAST_SHIPPED: YYYYMMDDHHmmss
 - 文档必须简洁：在表述清楚、无歧义的前提下尽量精炼，可推导、重复、已废弃的内容一律不写；宁可少写，不写不必要的话。防止文档随需求增长而膨胀。
 - 业务、数据、接口、流程以读到的代码或已有文档为依据。读不到、对不上、有多种解释：先问，禁止补故事。
 - 功能实现优先评估仓库已有能力与成熟库，对照本需求后让用户选择；细则见 `code-architecture` 与 `code-spec-design`。
-- 不改旧需求目录里的方案文档（SPEC / TECH / BRD 等），不重命名任何需求目录。`code-review` 仅可在对应需求目录写入 `REVIEW.md`（可覆盖），不改已有方案正文与状态。
+- 不改旧需求目录里的方案文档（SPEC / TECH / BRD 等），不重命名任何需求目录。
 - 不改源码中的版本号。
 - 不自动提交。
 - 不规定开发语言、框架、运行命令或工程目录。跟随仓库已有约定；没有约定先问，不另造一套。
