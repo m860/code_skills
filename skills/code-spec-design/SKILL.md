@@ -48,7 +48,7 @@ description: >-
 
 - `docs/features/` 各月桶里与本次相关的旧需求（SPEC / TECH / BRD）以及 `docs/features/STATUS.md`
 - 相关业务源码、配置、接口
-- `docs/DB.md`、`docs/ARCHITECTURE.md`、`docs/PLANNED-FEATURES.md`
+- `docs/DB.md`、`docs/architecture/`、`docs/PLANNED-FEATURES.md`
 - `docs/CHANGELOG.md` 只用来知道当前产品版本
 
 目录按 `code-spec-common` 建到 `docs/features/{YYYYMM}/{timestamp}-{title}/`。`timestamp` 用当前本地时间，`YYYYMM` 取它前 6 位。
@@ -85,7 +85,7 @@ description: >-
 本阶段写哪些，以 `code-spec-common` 的文档位置为准：
 
 - 必写：SPEC.md、TECH.md；STATUS.md 新建为 `方案设计中`，收尾改为 `方案设计完成`
-- 按需：BRD.md；用户要求时的原型；有变化才同步 `docs/DB.md`、`docs/ARCHITECTURE.md`、`docs/PLANNED-FEATURES.md`
+- 按需：BRD.md；用户要求时的原型；有变化才同步 `docs/DB.md`、`docs/architecture/`、`docs/PLANNED-FEATURES.md`
 - 不写：`docs/CHANGELOG.md`、`docs/cases/`、业务代码
 
 #### SPEC.md（必需）— 产品方案
@@ -156,7 +156,7 @@ description: >-
 本需求明确不动的范围，含不改旧需求文档。
 ```
 
-架构以 `docs/ARCHITECTURE.md` 为准。本需求若改变架构级事实，在 TECH 写增量，并同步其中已过时的对应陈述。没有架构级变化则不改该文件。成熟库与自研的取舍原则以 `code-architecture` 为准。
+技术架构以 `docs/architecture/` 为准（按技术模块分文件；只含技术结论，不含产品与过程记录）。本需求若改变架构级**技术**事实，在 TECH 写增量，并改写受影响模块文件中的过时结论。没有架构级技术变化则不改该目录。成熟库与自研的取舍原则以 `code-architecture` 为准。
 
 #### BRD.md（按需）
 
