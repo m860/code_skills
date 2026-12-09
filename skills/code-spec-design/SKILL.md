@@ -36,7 +36,7 @@ description: >-
 - [ ] 1. 读现状，定 {timestamp}-{title}
 - [ ] 2. 若有新技术方案或新流程：先做可行性判断；不可行或只能臆测则提示用户并停下
 - [ ] 3. 建需求目录，并在 STATUS.md 登记为方案设计中
-- [ ] 4. 写 SPEC.md + TECH.md；按需 BRD 与原型；按需同步数据模型、架构和规划
+- [ ] 4. 写 SPEC.md + TECH.md；按需 BRD 与原型；按需同步产品终态、数据模型、技术架构和规划
 - [ ] 5. 待确认问题逐条决策并回写，直到没有开放问题
 - [ ] 6. 把该行改为方案设计完成，停下等用户
 - [ ] 7. 仅当用户明确要求实现且没有未确认问题时，才编码
@@ -48,7 +48,7 @@ description: >-
 
 - `docs/features/` 各月桶里与本次相关的旧需求（SPEC / TECH / BRD）以及 `docs/features/STATUS.md`
 - 相关业务源码、配置、接口
-- `docs/DB.md`、`docs/architecture/`、`docs/PLANNED-FEATURES.md`
+- `docs/DB.md`、`docs/product/`、`docs/architecture/`、`docs/PLANNED-FEATURES.md`
 - `docs/CHANGELOG.md` 只用来知道当前产品版本
 
 目录按 `code-spec-common` 建到 `docs/features/{YYYYMM}/{timestamp}-{title}/`。`timestamp` 用当前本地时间，`YYYYMM` 取它前 6 位。
@@ -85,12 +85,12 @@ description: >-
 本阶段写哪些，以 `code-spec-common` 的文档位置为准：
 
 - 必写：SPEC.md、TECH.md；STATUS.md 新建为 `方案设计中`，收尾改为 `方案设计完成`
-- 按需：BRD.md；用户要求时的原型；有变化才同步 `docs/DB.md`、`docs/architecture/`、`docs/PLANNED-FEATURES.md`
+- 按需：BRD.md；用户要求时的原型；有产品态变化则同步 `docs/product/`；有结构变化才同步 `docs/DB.md`；有架构级技术变化才同步 `docs/architecture/`；有远期遗留才改 `docs/PLANNED-FEATURES.md`
 - 不写：`docs/CHANGELOG.md`、`docs/cases/`、业务代码
 
-#### SPEC.md（必需）— 产品方案
+#### SPEC.md（必需）— 产品方案（本需求增量）
 
-纯 fix：背景写在开篇，不另写 BRD。有新业务能力或流程变化：背景细节放 BRD，SPEC 写可执行的产品行为。
+纯 fix：背景写在开篇，不另写 BRD。有新业务能力或流程变化：背景细节放 BRD，SPEC 写可执行的产品行为。SPEC 只承载**本需求增量**；跨需求的产品终态以 `docs/product/` 为准，设计收尾时按 `code-spec-common` 改写受影响业务域文件。
 
 ```markdown
 # SPEC — {一句话}
@@ -100,7 +100,7 @@ description: >-
 > 相对：`{timestamp}-{title}`（有则点名实际目录名；不改那份文档）
 
 ## 背景
-现状是什么、为什么要改。每条现状能指回代码、接口或旧文档。
+现状是什么、为什么要改。每条现状能指回代码、接口、`docs/product/` 终态或其它已有文档。
 
 ## 范围
 ### 做
@@ -156,21 +156,27 @@ description: >-
 本需求明确不动的范围，含不改旧需求文档。
 ```
 
+产品终态以 `docs/product/` 为准（按业务域分文件；只写终态，不引用需求过程）。本需求若改变产品行为（含删改能力），在 SPEC 写增量，并改写受影响域文件中的过时终态。没有产品态变化则不改该目录。
+
 技术架构以 `docs/architecture/` 为准（按技术模块分文件；只含技术结论，不含产品与过程记录）。本需求若改变架构级**技术**事实，在 TECH 写增量，并改写受影响模块文件中的过时结论。没有架构级技术变化则不改该目录。成熟库与自研的取舍原则以 `code-architecture` 为准。
 
 #### BRD.md（按需）
 
 有新业务能力或流程变化时写。纯 fix、纯技术调整、无流程变化：省略。
 
-必写：背景、目的、干系人与场景、成功标准、非目标。场景写谁在什么情况下做什么，以及怎样算做成。
+必写：背景、目的、干系人与场景、成功标准、非目标。场景写谁在什么情况下做什么，以及怎样算做成。BRD / SPEC 不替代 `docs/product/`；终态同步仍落在产品目录。
 
 #### 原型（按需）
 
-仅用户明确要求时，在同一需求目录放一份原型，表达 SPEC 里的交互，不代替 SPEC。形式跟随仓库已有原型；没有约定时，用一份不绑定具体页面技术的原型说明交互。
+仅用户明确要求时，在同一需求目录放一份原型，表达 SPEC 里的交互，不代替 SPEC，也不代替 `docs/product/`。形式跟随仓库已有原型；没有约定时，用一份不绑定具体页面技术的原型说明交互。
+
+#### 同步产品终态
+
+本需求导致产品终态变化时：按业务域改写 `docs/product/{domain}.md`（新增域则新文件；能力下线则从终态中删除对应表述）。不在产品文件中引用本需求目录名或过程说明。
 
 #### 同步规划
 
-本需求明确不做、但以后仍要做的能力：追加到 `docs/PLANNED-FEATURES.md`。一条一个能力，一句或一段；能拆开就拆成多条；无序列表。不要写「已编码」「待做」这类状态词。该能力在后续需求落地后，从列表删除对应条目。本需求没有此类遗留则不改这个文件。
+本需求明确不做、但以后仍要做的能力：追加到 `docs/PLANNED-FEATURES.md`。一条一个能力，一句或一段；能拆开就拆成多条；无序列表。不要写「已编码」「待做」这类状态词。该能力在后续需求落地后，从列表删除对应条目，并同步进 `docs/product/`。本需求没有此类遗留则不改这个文件。
 
 ### 5. 待确认问题
 
